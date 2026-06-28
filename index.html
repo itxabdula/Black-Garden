@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>Something is Coming...</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --gold:#c9a84c; --gold-dim:#7a6230; --gold-glow:#e8c96a;
+      --text:#e8dcc8; --muted:#8a7a60;
+    }
+    html, body { height:100%; width:100%; overflow:hidden; font-family:'Cormorant Garamond',serif; color:var(--text); background:#050508; }
+    .bg { position:fixed; inset:0; z-index:0; background-image:url('bg.jpg'); background-size:cover; background-position:center; background-repeat:no-repeat; }
+    .bg::after { content:''; position:absolute; inset:0; background: radial-gradient(ellipse at center,rgba(0,0,0,0.2) 0%,rgba(0,0,0,0.80) 100%), linear-gradient(to bottom,rgba(0,0,0,0.55) 0%,rgba(0,0,0,0.1) 45%,rgba(0,0,0,0.72) 100%); }
+    #particles { position:fixed; inset:0; z-index:1; pointer-events:none; }
+    #trailCanvas { position:fixed; inset:0; z-index:9; pointer-events:none; }
+
+    .stage {
+      position:relative; z-index:2;
+      height:100vh; height:100dvh;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      padding:1rem;
+      opacity:0; animation:fadeIn 2s ease forwards 0.5s;
+    }
+    @keyframes fadeIn { to { opacity:1; } }
+
+    .scene {
+      position:relative; width:100%;
+      height:clamp(130px,32vw,200px);
+      margin-bottom:clamp(0.2rem,1.5vw,0.6rem);
+      display:flex; align-items:center; justify-content:center;
+    }
+
+    /* Pure crescent — SVG mask, no outline */
+    .crescent-wrap {
+      position:absolute; left:50%; top:50%;
+      transform:translate(-50%,-50%);
+      z-index:2;
+      width:clamp(90px,24vw,145px);
+      height:clamp(90px,24vw,145px);
+      filter: drop-shadow(0 0 14px #e8c96a) drop-shadow(0 0 35px #c9a84c99) drop-shadow(0 0 70px #c9a84c44);
+      animation:crescentPulse 3.5s ease-in-out infinite;
+    }
+    @keyframes crescentPulse {
+      0%,100% { filter:drop-shadow(0 0 14px #e8c96a) drop-shadow(0 0 35px #c9a84c99); }
+      50%     { filter:drop-shadow(0 0 28px #ffe080) drop-shadow(0 0 65px #c9a84ccc); }
+    }
+
+    .witch-wrap {
+      position:fixed; z-index:10;
+      width:clamp(55px,13vw,88px);
+      opacity:0; pointer-events:none;
+      transform-origin:center center;
+    }
+    .witch-wrap img {
+      width:100%;
+      filter:drop-shadow(0 0 12px #c9a84c99) drop-shadow(0 3px 10px rgba(0,0,0,0.6));
+    }
+
+    .spark { position:absolute; border-radius:50%; background:#e8c96a; box-shadow:0 0 8px #c9a84c; animation:sparkFloat ease-in-out infinite; z-index:3; pointer-events:none; }
+    @keyframes sparkFloat { 0%,100%{opacity:0;transform:translateY(0) scale(0.4);} 50%{opacity:1;transform:translateY(-16px) scale(1.2);} }
+
+    .eyebrow { font-size:clamp(0.52rem,1.9vw,0.7rem); letter-spacing:0.4em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:0.35rem; text-shadow:0 1px 8px rgba(0,0,0,0.98); }
+    .title { font-family:'Cinzel Decorative',serif; font-size:clamp(1.35rem,6vw,2.8rem); font-weight:700; color:var(--gold); text-shadow:0 0 35px #c9a84c55,0 2px 16px rgba(0,0,0,0.99); text-align:center; line-height:1.2; margin-bottom:0.28rem; }
+    .title span { display:block; font-size:clamp(0.8rem,3.2vw,1.4rem); font-weight:400; color:var(--text); opacity:0.7; letter-spacing:0.15em; margin-top:0.18rem; text-shadow:0 1px 10px rgba(0,0,0,0.99); }
+    .divider { display:flex; align-items:center; gap:0.7rem; width:min(280px,72vw); margin:clamp(0.5rem,1.5vw,1rem) 0; }
+    .divider::before,.divider::after{content:'';flex:1;height:1px;}
+    .divider::before{background:linear-gradient(to right,transparent,var(--gold-dim));}
+    .divider::after{background:linear-gradient(to left,transparent,var(--gold-dim));}
+    .divider-gem{color:var(--gold);font-size:0.5rem;letter-spacing:0.18em;}
+    .countdown{display:flex;gap:clamp(0.4rem,2.5vw,1.6rem);margin-bottom:clamp(0.8rem,2vw,1.4rem);}
+    .unit{display:flex;flex-direction:column;align-items:center;min-width:clamp(42px,10.5vw,70px);}
+    .unit-num{font-family:'Cinzel Decorative',serif;font-size:clamp(1.5rem,6.5vw,2.8rem);font-weight:700;line-height:1;background:linear-gradient(180deg,#e8c96a,#a07830);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 8px #c9a84c55);}
+    .unit-label{font-size:clamp(0.42rem,1.4vw,0.58rem);letter-spacing:0.22em;text-transform:uppercase;color:var(--muted);margin-top:0.18rem;text-shadow:0 1px 5px rgba(0,0,0,0.95);}
+    .unit-sep{font-family:'Cinzel Decorative',serif;font-size:clamp(1.1rem,4.5vw,2rem);color:var(--gold-dim);align-self:flex-start;padding-top:0.08rem;opacity:0.38;}
+    .mystery{font-style:italic;font-size:clamp(0.72rem,2.6vw,0.94rem);color:var(--muted);text-align:center;max-width:min(260px,78vw);line-height:1.65;text-shadow:0 1px 8px rgba(0,0,0,0.99);}
+    .arrived-msg{display:none;font-family:'Cinzel Decorative',serif;font-size:clamp(0.95rem,4.2vw,1.6rem);color:var(--gold-glow);text-align:center;text-shadow:0 0 24px #c9a84c99;animation:pulse 2s ease-in-out infinite;}
+    @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.48;}}
+    .enter-btn{display:none;margin-top:0.9rem;padding:0.78rem 1.9rem;background:transparent;border:1px solid var(--gold-dim);color:var(--gold);font-family:'Cinzel Decorative',serif;font-size:clamp(0.58rem,1.8vw,0.76rem);letter-spacing:0.22em;cursor:pointer;transition:all 0.4s ease;text-decoration:none;}
+    .enter-btn:hover,.enter-btn:active{background:var(--gold);color:#0a0a0a;box-shadow:0 0 30px #c9a84c66;}
+    .petal{position:fixed;top:-40px;opacity:0;animation:fall linear infinite;z-index:1;pointer-events:none;}
+    @keyframes fall{0%{opacity:0;transform:translateY(0) rotate(0deg);}8%{opacity:0.45;}92%{opacity:0.18;}100%{opacity:0;transform:translateY(110vh) rotate(500deg) translateX(25px);}}
+    @keyframes witchBob{0%,100%{transform:scale(0.85) translateY(0px) rotate(-2deg);}50%{transform:scale(0.85) translateY(-8px) rotate(2deg);}}
+  </style>
+</head>
+<body>
+
+<div class="bg"></div>
+<canvas id="particles"></canvas>
+<canvas id="trailCanvas"></canvas>
+
+<div class="stage">
+  <div class="scene" id="scene">
+    <div class="crescent-wrap" id="crescentWrap">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+        <defs>
+          <radialGradient id="moonGrad" cx="30%" cy="30%" r="65%">
+            <stop offset="0%"   stop-color="#fffde8"/>
+            <stop offset="35%"  stop-color="#f5e070"/>
+            <stop offset="75%"  stop-color="#c8a030"/>
+            <stop offset="100%" stop-color="#8a6010"/>
+          </radialGradient>
+          <mask id="cm">
+            <circle cx="50" cy="50" r="47" fill="white"/>
+            <circle cx="64" cy="43" r="38" fill="black"/>
+          </mask>
+        </defs>
+        <circle cx="50" cy="50" r="47" fill="url(#moonGrad)" mask="url(#cm)"/>
+        <circle cx="30" cy="38" r="4.5" fill="rgba(0,0,0,0.09)" mask="url(#cm)"/>
+        <circle cx="24" cy="56" r="2.8" fill="rgba(0,0,0,0.07)" mask="url(#cm)"/>
+        <circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,240,120,0.15)" stroke-width="2" mask="url(#cm)"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="eyebrow">A secret is blooming</div>
+  <div class="title">The Black Garden<span>opens in</span></div>
+  <div class="divider"><span class="divider-gem">✦ ✦ ✦</span></div>
+
+  <div class="countdown" id="countdown">
+    <div class="unit"><span class="unit-num" id="days">00</span><span class="unit-label">Days</span></div>
+    <div class="unit-sep">:</div>
+    <div class="unit"><span class="unit-num" id="hours">00</span><span class="unit-label">Hours</span></div>
+    <div class="unit-sep">:</div>
+    <div class="unit"><span class="unit-num" id="mins">00</span><span class="unit-label">Minutes</span></div>
+    <div class="unit-sep">:</div>
+    <div class="unit"><span class="unit-num" id="secs">00</span><span class="unit-label">Seconds</span></div>
+  </div>
+
+  <p class="mystery" id="mystery-line">Something beautiful is being prepared for you.<br/><em>Patience, dear soul.</em></p>
+  <p class="arrived-msg" id="arrived-msg">✦ The Garden is Open ✦</p>
+  <a class="enter-btn" id="enter-btn" href="#">Enter the Garden</a>
+</div>
+
+<div class="witch-wrap" id="witchWrap">
+  <img src="witch.png" alt="witch"/>
+</div>
+
+<!-- Ambient sparks -->
+<script>
+  const scene = document.getElementById('scene');
+  [{top:'8%',left:'10%'},{top:'78%',left:'8%'},{top:'10%',left:'82%'},{top:'74%',left:'80%'},
+   {top:'4%',left:'46%'},{top:'86%',left:'50%'},{top:'44%',left:'4%'},{top:'40%',left:'93%'},
+   {top:'60%',left:'28%'},{top:'56%',left:'70%'},{top:'28%',left:'18%'},{top:'22%',left:'74%'}
+  ].forEach(pos => {
+    const s = document.createElement('div'); s.className='spark';
+    const sz = 2+Math.random()*4;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${pos.top};left:${pos.left};animation-duration:${1.4+Math.random()*2.2}s;animation-delay:${Math.random()*2.5}s;background:${Math.random()>.4?'#e8c96a':'#fff'};`;
+    scene.appendChild(s);
+  });
+</script>
+
+<!-- WITCH ANIMATION -->
+<script>
+(function(){
+  const witch   = document.getElementById('witchWrap');
+  const tCanvas = document.getElementById('trailCanvas');
+  const tCtx    = tCanvas.getContext('2d');
+
+  function resizeCanvas(){
+    tCanvas.width=window.innerWidth;
+    tCanvas.height=window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  // ── Landing target: the OPEN SPACE between the two tips of the crescent ──
+  // SVG crescent: big circle cx=50,cy=50,r=47 MINUS cutout cx=64,cy=43,r=38
+  // Tip 1 (top): where the two circles intersect at top    → SVG ≈ (26, 8)
+  // Tip 2 (bottom): where the two circles intersect at bot → SVG ≈ (26, 92)
+  // Midpoint between tips in SVG coords → (26, 50)
+  // But "outside" = to the RIGHT of that point (toward the open gap)
+  // In SVG: gap opens to the right of x=26, roughly at (50, 50) shifted right
+  // The empty space between tips is to the RIGHT of the crescent horns → SVG x≈72, y≈50
+  function getLandingPos() {
+    const wrap = document.getElementById('crescentWrap');
+    const rect = wrap.getBoundingClientRect();
+    const W    = rect.width;
+    const H    = rect.height;
+    // SVG (72, 50) maps to screen:
+    return {
+      x: rect.left + (72 / 100) * W,
+      y: rect.top  + (50 / 100) * H
+    };
+  }
+
+  const DURATION = 5500;
+  const trail    = [];
+  const MAX_T    = 36;
+  let   startTs  = null;
+  let   landed   = false;
+
+  function easeInOutCubic(t){
+    return t<0.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+  }
+
+  function frame(ts){
+    if(!startTs) startTs=ts;
+    const raw      = Math.min((ts-startTs)/DURATION, 1);
+    const progress = easeInOutCubic(raw);
+
+    const W  = window.innerWidth;
+    const H  = window.innerHeight;
+    const lp = getLandingPos();
+    const wW = witch.offsetWidth  || 80;
+    const wH = witch.offsetHeight || 80;
+
+    // Start: bottom center below screen
+    const sx = W * 0.5;
+    const sy = H + 100;
+
+    // End: gap between crescent tips
+    const ex = lp.x;
+    const ey = lp.y;
+
+    // Lerp base
+    const bx = sx + (ex - sx) * progress;
+    const by = sy + (ey - sy) * progress;
+
+    // Spiral — 3 loops, shrinks as progress → 1
+    const amp   = (1 - progress) * (1 - progress) * W * 0.30;
+    const angle = raw * 3 * Math.PI * 2;
+    const ox    = Math.sin(angle) * amp;
+    const oy    = Math.cos(angle) * amp * 0.28;
+
+    const wx = bx + ox - wW / 2;
+    const wy = by + oy - wH / 2;
+
+    const tilt = Math.sin(angle) * 20 * (1 - progress);
+    const sc   = 0.72 + progress * 0.16;
+
+    witch.style.opacity   = String(Math.min(raw * 3, 1));
+    witch.style.left      = wx + 'px';
+    witch.style.top       = wy + 'px';
+    witch.style.bottom    = 'auto';
+    witch.style.position  = 'fixed';
+    witch.style.transform = `rotate(${tilt}deg) scale(${sc})`;
+
+    // Trail
+    trail.push({x: bx+ox, y: by+oy});
+    if(trail.length > MAX_T) trail.shift();
+
+    tCtx.clearRect(0,0,tCanvas.width,tCanvas.height);
+    trail.forEach((pt, i) => {
+      const f = i / trail.length;
+      tCtx.beginPath();
+      tCtx.arc(pt.x, pt.y, 1.5 + f*5, 0, Math.PI*2);
+      tCtx.shadowBlur  = 14;
+      tCtx.shadowColor = '#c9a84c';
+      tCtx.fillStyle   = `rgba(232,201,106,${f*0.9})`;
+      tCtx.fill();
+    });
+
+    if(raw < 1){
+      requestAnimationFrame(frame);
+    } else if(!landed){
+      landed = true;
+      // Snap precisely to the gap between the two horn tips
+      const final = getLandingPos();
+      witch.style.transition = 'left 0.55s cubic-bezier(0.2,0,0.2,1), top 0.55s cubic-bezier(0.2,0,0.2,1), transform 0.55s ease';
+      witch.style.left      = (final.x - wW/2) + 'px';
+      witch.style.top       = (final.y - wH/2) + 'px';
+      witch.style.transform = 'rotate(-2deg) scale(0.85)';
+
+      setTimeout(() => {
+        // Fade trail
+        tCtx.clearRect(0,0,tCanvas.width,tCanvas.height);
+        witch.style.transition = '';
+        // Lock position and start bob
+        const locked = getLandingPos();
+        witch.style.left = (locked.x - wW/2) + 'px';
+        witch.style.top  = (locked.y - wH/2) + 'px';
+        witch.style.animation = 'witchBob 3.2s ease-in-out infinite';
+      }, 650);
+    }
+  }
+
+  setTimeout(() => requestAnimationFrame(frame), 900);
+})();
+</script>
+
+<!-- Petals -->
+<script>
+  ['🥀','✦','·','*'].forEach(sym => {
+    for(let j=0;j<4;j++){
+      const p=document.createElement('div'); p.className='petal'; p.textContent=sym;
+      p.style.left=Math.random()*100+'vw';
+      p.style.fontSize=(0.45+Math.random()*0.6)+'rem';
+      p.style.color=Math.random()>.5?'#c9a84c88':'#ffffff44';
+      p.style.animationDuration=(9+Math.random()*14)+'s';
+      p.style.animationDelay=(Math.random()*14)+'s';
+      document.body.appendChild(p);
+    }
+  });
+</script>
+
+<!-- Stars -->
+<script>
+  const canvas=document.getElementById('particles'),ctx=canvas.getContext('2d');
+  let W,H; const stars=[];
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+  resize(); window.addEventListener('resize',resize);
+  for(let i=0;i<110;i++) stars.push({x:Math.random()*2500,y:Math.random()*2500,r:0.3+Math.random()*1.1,a:Math.random(),s:0.003+Math.random()*0.005});
+  (function draw(){
+    ctx.clearRect(0,0,W,H);
+    stars.forEach(st=>{st.a+=st.s;if(st.a>1||st.a<0)st.s*=-1;ctx.beginPath();ctx.arc(st.x%W,st.y%H,st.r,0,Math.PI*2);ctx.fillStyle=`rgba(201,168,76,${st.a*0.45})`;ctx.fill();});
+    requestAnimationFrame(draw);
+  })();
+</script>
+
+<!-- Countdown -->
+<script>
+  const BIRTHDAY=new Date('2026-07-11T00:00:00');
+  function pad(n){return String(n).padStart(2,'0');}
+  function tick(){
+    const diff=BIRTHDAY-new Date();
+    if(diff<=0){
+      document.getElementById('countdown').style.display='none';
+      document.getElementById('mystery-line').style.display='none';
+      document.getElementById('arrived-msg').style.display='block';
+      document.getElementById('enter-btn').style.display='inline-block';
+      return;
+    }
+    const d=Math.floor(diff/86400000),h=Math.floor((diff%86400000)/3600000),
+          m=Math.floor((diff%3600000)/60000),s=Math.floor((diff%60000)/1000);
+    document.getElementById('days').textContent=pad(d);
+    document.getElementById('hours').textContent=pad(h);
+    document.getElementById('mins').textContent=pad(m);
+    document.getElementById('secs').textContent=pad(s);
+  }
+  tick(); setInterval(tick,1000);
+</script>
+
+
+<script>
+  document.getElementById('enter-btn').addEventListener('click', function(e){
+    e.preventDefault();
+    // Unlock audio for entire site session
+    localStorage.setItem('audioUnlocked', '1');
+    // Play and immediately pause a silent buffer to unlock audio context
+    const silentAudio = new Audio('music.mp3');
+    silentAudio.volume = 0;
+    silentAudio.play().then(()=>{
+      silentAudio.pause();
+      silentAudio.currentTime = 0;
+      // Now navigate
+      window.location.href = 'gate.html';
+    }).catch(()=>{
+      window.location.href = 'gate.html';
+    });
+  });
+</script>
+
+
+
+<!-- SECRET ADMIN ACCESS — triple tap the rose -->
+<script>
+(function(){
+  let tapCount = 0;
+  let tapTimer = null;
+  const title = document.querySelector('.title');
+  if(!title) return;
+  title.addEventListener('click', ()=>{
+    tapCount++;
+    clearTimeout(tapTimer);
+    if(tapCount >= 3){
+      tapCount = 0;
+      window.location.href = 'admin.html';
+    }
+    tapTimer = setTimeout(()=>{ tapCount = 0; }, 800);
+  });
+})();
+</script>
+
+</body>
+</html>
