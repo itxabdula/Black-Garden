@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>The Black Garden — Forever</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    :root { --gold:#c9a84c; --gold-dim:#7a6230; --gold-glow:#e8c96a; --text:#e8dcc8; --muted:#8a7a60; --black:#050508; }
+    html, body { height:100%; width:100%; overflow:hidden; font-family:'Cormorant Garamond',serif; color:var(--text); background:var(--black); }
+
+    .bg { position:fixed; inset:0; z-index:0; background-image:url('bg.jpg'); background-size:cover; background-position:center; }
+    .bg::after { content:''; position:absolute; inset:0; background:linear-gradient(to bottom, rgba(5,5,8,0.55) 0%, rgba(5,5,8,0.3) 40%, rgba(5,5,8,0.88) 100%); }
+    #particles { position:fixed; inset:0; z-index:1; pointer-events:none; }
+    .music-btn { position:fixed; top:1rem; right:1rem; z-index:200; background:rgba(5,5,8,0.75); border:1px solid rgba(201,168,76,0.25); color:var(--gold); font-size:1rem; width:2.3rem; height:2.3rem; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.3s; }
+    .music-btn:hover { background:rgba(201,168,76,0.12); }
+
+    /* SLIDES */
+    .slides { position:relative; z-index:2; width:100%; height:100vh; height:100dvh; }
+    .slide { position:absolute; inset:0; opacity:0; pointer-events:none; transition:opacity 1.2s ease; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:clamp(1.2rem,4vw,2.5rem); overflow-y:auto; }
+    .slide.active  { opacity:1; pointer-events:all; }
+    .slide.leaving { opacity:0; pointer-events:none; }
+
+    /* SHARED */
+    .tag { font-size:clamp(0.42rem,1.3vw,0.58rem); letter-spacing:0.5em; text-transform:uppercase; color:var(--gold-dim); text-align:center; margin-bottom:0.45rem; }
+    .stitle { font-family:'Cinzel Decorative',serif; font-size:clamp(1.1rem,4.5vw,2.4rem); color:var(--gold); text-align:center; text-shadow:0 0 40px #c9a84c44; line-height:1.25; margin-bottom:0.4rem; }
+    .ssub { font-style:italic; font-size:clamp(0.8rem,2.6vw,1.05rem); color:var(--muted); text-align:center; line-height:1.8; max-width:min(360px,86vw); }
+    .divline { display:flex; align-items:center; gap:0.7rem; width:min(250px,66vw); margin:clamp(0.5rem,1.8vw,1rem) auto; }
+    .divline::before,.divline::after{content:'';flex:1;height:1px;}
+    .divline::before{background:linear-gradient(to right,transparent,var(--gold-dim));}
+    .divline::after{background:linear-gradient(to left,transparent,var(--gold-dim));}
+    .divline span{color:var(--gold);font-size:0.44rem;letter-spacing:0.18em;}
+    .cbtn { padding:clamp(0.75rem,2.3vw,0.95rem) clamp(1.5rem,4.5vw,2.4rem); background:transparent; border:1px solid var(--gold-dim); color:var(--gold); font-family:'Cinzel Decorative',serif; font-size:clamp(0.5rem,1.5vw,0.7rem); letter-spacing:0.24em; cursor:pointer; transition:all 0.45s; text-decoration:none; display:inline-block; text-align:center; }
+    .cbtn:hover { background:var(--gold); color:var(--black); box-shadow:0 0 28px rgba(201,168,76,0.3); }
+    .back-btn { background:none; border:none; color:var(--muted); font-style:italic; font-size:clamp(0.65rem,2vw,0.82rem); cursor:pointer; letter-spacing:0.1em; transition:color 0.3s; font-family:'Cormorant Garamond',serif; text-decoration:underline; text-underline-offset:3px; }
+    .back-btn:hover { color:var(--gold-dim); }
+
+    /* Loading spinner */
+    .loading { font-style:italic; font-size:clamp(0.7rem,2.2vw,0.88rem); color:var(--muted); text-align:center; padding:1.5rem; animation:pulse 1.5s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:0.5;} 50%{opacity:1;} }
+
+    /* MAIN MENU */
+    #s-menu { gap:clamp(0.6rem,2vw,1rem); }
+    .menu-rose { font-size:clamp(2.8rem,11vw,5.5rem); filter:drop-shadow(0 0 28px #8b000088); animation:roseFloat 4s ease-in-out infinite; }
+    @keyframes roseFloat { 0%,100%{transform:translateY(0) rotate(-3deg);} 50%{transform:translateY(-12px) rotate(3deg);} }
+    .menu-options { display:flex; flex-direction:column; gap:clamp(0.7rem,2.2vw,1.1rem); width:min(380px,90vw); margin-top:clamp(0.3rem,1.5vw,0.8rem); }
+    .menu-card { display:flex; align-items:center; gap:clamp(1rem,3vw,1.4rem); padding:clamp(0.9rem,2.8vw,1.3rem) clamp(1rem,3vw,1.5rem); background:rgba(5,5,8,0.65); border:1px solid rgba(201,168,76,0.16); cursor:pointer; transition:all 0.45s; backdrop-filter:blur(6px); position:relative; overflow:hidden; }
+    .menu-card::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg, rgba(201,168,76,0.06) 0%, transparent 60%); opacity:0; transition:opacity 0.45s; }
+    .menu-card:hover { border-color:rgba(201,168,76,0.4); transform:translateX(4px); }
+    .menu-card:hover::before { opacity:1; }
+    .menu-card-icon { width:clamp(44px,11vw,60px); height:clamp(44px,11vw,60px); border-radius:50%; background:radial-gradient(circle at 35% 35%, rgba(201,168,76,0.12), rgba(201,168,76,0.04)); border:1px solid rgba(201,168,76,0.2); display:flex; align-items:center; justify-content:center; font-size:clamp(1.3rem,3.8vw,1.8rem); flex-shrink:0; transition:all 0.45s; }
+    .menu-card:hover .menu-card-icon { border-color:rgba(201,168,76,0.45); box-shadow:0 0 20px rgba(201,168,76,0.12); }
+    .menu-card-text { flex:1; }
+    .menu-card-title { font-family:'Cinzel Decorative',serif; font-size:clamp(0.72rem,2.4vw,1rem); color:var(--gold); letter-spacing:0.08em; margin-bottom:0.25rem; }
+    .menu-card-desc { font-style:italic; font-size:clamp(0.65rem,1.9vw,0.82rem); color:var(--muted); line-height:1.5; }
+    .menu-card-arrow { color:var(--gold-dim); font-size:clamp(0.9rem,2.5vw,1.2rem); flex-shrink:0; transition:transform 0.3s, color 0.3s; }
+    .menu-card:hover .menu-card-arrow { transform:translateX(4px); color:var(--gold); }
+
+    /* LETTERS */
+    #s-letters { gap:clamp(0.6rem,2vw,1rem); }
+    .letters-list { display:flex; flex-direction:column; gap:clamp(0.7rem,2vw,1rem); width:min(420px,92vw); max-height:clamp(260px,50vh,380px); overflow-y:auto; padding-right:0.3rem; }
+    .letters-list::-webkit-scrollbar { width:2px; }
+    .letters-list::-webkit-scrollbar-thumb { background:var(--gold-dim); }
+    .letter-card { padding:clamp(0.9rem,2.8vw,1.3rem) clamp(1rem,3vw,1.5rem); background:rgba(5,5,8,0.7); border:1px solid rgba(201,168,76,0.14); border-left:2px solid var(--gold-dim); cursor:pointer; transition:all 0.4s; backdrop-filter:blur(4px); }
+    .letter-card:hover { border-color:rgba(201,168,76,0.35); transform:translateX(3px); }
+    .letter-card-from { font-size:clamp(0.4rem,1.2vw,0.55rem); letter-spacing:0.4em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:0.25rem; }
+    .letter-card-title { font-family:'Cinzel Decorative',serif; font-size:clamp(0.75rem,2.5vw,1rem); color:var(--gold); margin-bottom:0.3rem; }
+    .letter-card-preview { font-style:italic; font-size:clamp(0.65rem,1.9vw,0.82rem); color:var(--muted); line-height:1.5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+    /* LETTER OPEN */
+    #s-letter-open { gap:0.8rem; }
+    .letter-paper { width:min(480px,92vw); max-height:clamp(300px,62vh,480px); overflow-y:auto; background:rgba(5,5,8,0.8); border:1px solid rgba(201,168,76,0.18); padding:clamp(1.2rem,4vw,2rem); backdrop-filter:blur(8px); }
+    .letter-paper::-webkit-scrollbar { width:2px; }
+    .letter-paper::-webkit-scrollbar-thumb { background:var(--gold-dim); }
+    .letter-paper-from { font-size:clamp(0.4rem,1.2vw,0.55rem); letter-spacing:0.4em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:0.5rem; }
+    .letter-paper-title { font-family:'Cinzel Decorative',serif; font-size:clamp(0.9rem,3vw,1.4rem); color:var(--gold); margin-bottom:1rem; padding-bottom:0.7rem; border-bottom:1px solid rgba(201,168,76,0.15); }
+    .letter-paper-body { font-style:italic; font-size:clamp(0.82rem,2.6vw,1.02rem); color:var(--text); line-height:2; opacity:0.88; }
+    .letter-paper-body em { color:var(--gold-glow); }
+    .letter-paper-sig { margin-top:1.2rem; font-family:'Cinzel Decorative',serif; font-size:clamp(0.55rem,1.6vw,0.72rem); color:var(--gold-dim); letter-spacing:0.12em; text-align:right; }
+
+    /* MEMORIES */
+    #s-memories { gap:clamp(0.5rem,1.8vw,0.9rem); }
+    .memories-list { display:flex; flex-direction:column; gap:clamp(0.8rem,2.5vw,1.2rem); width:min(460px,92vw); max-height:clamp(220px,42vh,320px); overflow-y:auto; padding-right:0.3rem; }
+    .memories-list::-webkit-scrollbar { width:2px; }
+    .memories-list::-webkit-scrollbar-thumb { background:var(--gold-dim); }
+    .memory-card { background:rgba(5,5,8,0.7); border:1px solid rgba(201,168,76,0.14); border-left:2px solid var(--gold-dim); overflow:hidden; backdrop-filter:blur(4px); opacity:0; transform:translateY(16px); transition:opacity 0.8s, transform 0.8s; }
+    .memory-card.visible { opacity:1; transform:translateY(0); }
+    .memory-card-photo { width:100%; aspect-ratio:16/9; background:rgba(201,168,76,0.04); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    .memory-card-photo img { width:100%; height:100%; object-fit:cover; }
+    .memory-card-photo-ph { font-size:clamp(1.8rem,6vw,3rem); opacity:0.1; }
+    .memory-card-body { padding:clamp(0.8rem,2.5vw,1.2rem); }
+    .memory-card-date { font-size:clamp(0.4rem,1.2vw,0.55rem); letter-spacing:0.38em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:0.3rem; }
+    .memory-card-title { font-family:'Cinzel Decorative',serif; font-size:clamp(0.75rem,2.5vw,1rem); color:var(--gold); margin-bottom:0.5rem; }
+    .memory-card-text { font-style:italic; font-size:clamp(0.75rem,2.3vw,0.95rem); color:var(--text); line-height:1.85; opacity:0.85; }
+
+    /* Add memory form */
+    .add-mem-form { width:min(460px,92vw); padding:clamp(0.9rem,2.8vw,1.3rem); background:rgba(5,5,8,0.65); border:1px solid rgba(201,168,76,0.14); backdrop-filter:blur(4px); }
+    .form-label { font-size:clamp(0.4rem,1.2vw,0.55rem); letter-spacing:0.38em; text-transform:uppercase; color:var(--gold-dim); display:block; margin-bottom:0.3rem; }
+    .form-input, .form-textarea { width:100%; padding:0.6rem 0.8rem; background:rgba(255,255,255,0.03); border:1px solid rgba(201,168,76,0.18); color:var(--text); font-family:'Cormorant Garamond',serif; font-size:clamp(0.8rem,2.4vw,0.98rem); font-style:italic; outline:none; transition:border-color 0.3s; border-radius:2px; margin-bottom:0.6rem; }
+    .form-input:focus, .form-textarea:focus { border-color:rgba(201,168,76,0.45); }
+    .form-input::placeholder, .form-textarea::placeholder { color:rgba(138,122,96,0.5); }
+    .form-textarea { height:clamp(70px,12vw,100px); resize:none; }
+    .form-msg { font-style:italic; font-size:clamp(0.6rem,1.8vw,0.76rem); color:var(--gold-glow); min-height:1.2em; opacity:0; transition:opacity 0.4s; }
+    .form-msg.show { opacity:1; }
+
+    /* MUSIC PLAYER */
+    #s-music { gap:clamp(0.5rem,1.8vw,0.9rem); }
+    .music-player { width:min(420px,92vw); }
+    .now-playing-wrap { padding:clamp(1rem,3vw,1.5rem); background:rgba(5,5,8,0.7); border:1px solid rgba(201,168,76,0.16); text-align:center; margin-bottom:clamp(0.8rem,2.5vw,1.2rem); backdrop-filter:blur(6px); }
+    .now-playing-label { font-size:clamp(0.4rem,1.2vw,0.55rem); letter-spacing:0.45em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:0.5rem; }
+    .now-playing-title { font-family:'Cinzel Decorative',serif; font-size:clamp(0.82rem,2.8vw,1.1rem); color:var(--gold-glow); min-height:1.4em; margin-bottom:0.2rem; }
+    .now-playing-artist { font-style:italic; font-size:clamp(0.65rem,2vw,0.82rem); color:var(--muted); min-height:1.2em; }
+    .progress-wrap { width:100%; height:clamp(4px,1vw,6px); background:rgba(255,255,255,0.07); border-radius:3px; overflow:hidden; margin:0.8rem 0; cursor:pointer; }
+    .progress-fill { height:100%; width:0%; background:linear-gradient(to right,var(--gold-dim),var(--gold-glow)); border-radius:3px; transition:width 0.5s linear; pointer-events:none; }
+    .player-controls { display:flex; align-items:center; justify-content:center; gap:clamp(1rem,3.5vw,1.8rem); margin-bottom:clamp(0.8rem,2.5vw,1.2rem); }
+    .ctrl-btn { background:none; border:none; color:var(--muted); font-size:clamp(1.1rem,3.5vw,1.5rem); cursor:pointer; transition:color 0.3s, transform 0.2s; padding:0.3rem; }
+    .ctrl-btn:hover { color:var(--gold); transform:scale(1.1); }
+    .ctrl-btn.on { color:var(--gold-glow); }
+    .ctrl-play { background:none; border:2px solid var(--gold-dim); color:var(--gold); font-size:clamp(1.2rem,4vw,1.6rem); width:clamp(3rem,9vw,3.8rem); height:clamp(3rem,9vw,3.8rem); border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.35s; }
+    .ctrl-play:hover { background:var(--gold); color:var(--black); box-shadow:0 0 25px rgba(201,168,76,0.35); }
+    .song-list { max-height:clamp(160px,28vh,220px); overflow-y:auto; border:1px solid rgba(201,168,76,0.1); }
+    .song-list::-webkit-scrollbar { width:2px; }
+    .song-list::-webkit-scrollbar-thumb { background:var(--gold-dim); }
+    .song-item { display:flex; align-items:center; gap:0.8rem; padding:clamp(0.55rem,1.8vw,0.8rem) clamp(0.7rem,2vw,1rem); border-bottom:1px solid rgba(201,168,76,0.07); cursor:pointer; transition:background 0.25s; }
+    .song-item:hover,.song-item.playing { background:rgba(201,168,76,0.06); }
+    .song-item.playing .song-name { color:var(--gold-glow); }
+    .song-num { font-size:clamp(0.55rem,1.5vw,0.7rem); color:var(--gold-dim); width:1.2rem; text-align:center; flex-shrink:0; }
+    .song-info { flex:1; min-width:0; }
+    .song-name { font-size:clamp(0.8rem,2.5vw,0.98rem); color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .song-artist { font-size:clamp(0.55rem,1.5vw,0.7rem); color:var(--muted); margin-top:0.1rem; }
+    .song-play-icon { color:var(--gold-dim); font-size:0.9rem; flex-shrink:0; transition:color 0.25s; }
+    .song-item:hover .song-play-icon,.song-item.playing .song-play-icon { color:var(--gold-glow); }
+
+    .petal{position:fixed;top:-40px;opacity:0;animation:fall linear infinite;z-index:1;pointer-events:none;}
+    @keyframes fall{0%{opacity:0;transform:translateY(0) rotate(0deg);}8%{opacity:0.45;}92%{opacity:0.18;}100%{opacity:0;transform:translateY(110vh) rotate(520deg) translateX(28px);}}
+  </style>
+</head>
+<body>
+<script>
+  // Mark that she has completed the journey
+  localStorage.setItem('bg_visited', 'true');
+</script>
+
+<div class="bg"></div>
+<canvas id="particles"></canvas>
+<button class="music-btn" id="musicToggleBtn">🎵</button>
+
+<div class="slides">
+
+  <!-- MAIN MENU -->
+  <div class="slide active" id="s-menu">
+    <div class="menu-rose">🥀</div>
+    <div class="tag">✦ Always & Forever ✦</div>
+    <div class="stitle">The Memory Garden</div>
+    <div class="divline"><span>🥀 🌙 🥀</span></div>
+    <div class="menu-options">
+      <div class="menu-card" onclick="goTo('s-letters')">
+        <div class="menu-card-icon">💌</div>
+        <div class="menu-card-text">
+          <div class="menu-card-title">Open a Letter</div>
+          <div class="menu-card-desc">Letters written just for you — open them whenever you need them</div>
+        </div>
+        <div class="menu-card-arrow">›</div>
+      </div>
+      <div class="menu-card" onclick="goTo('s-memories')">
+        <div class="menu-card-icon">🌙</div>
+        <div class="menu-card-text">
+          <div class="menu-card-title">Your Memories</div>
+          <div class="menu-card-desc">Every moment worth keeping, preserved here forever</div>
+        </div>
+        <div class="menu-card-arrow">›</div>
+      </div>
+      <div class="menu-card" onclick="goTo('s-music')">
+        <div class="menu-card-icon">🎵</div>
+        <div class="menu-card-text">
+          <div class="menu-card-title">Your Playlist</div>
+          <div class="menu-card-desc">Songs that belong in your garden — play them anytime</div>
+        </div>
+        <div class="menu-card-arrow">›</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LETTERS -->
+  <div class="slide" id="s-letters">
+    <div class="tag">✦ Written For You ✦</div>
+    <div class="stitle">Your Letters</div>
+    <div class="divline"><span>💌 ✦ 💌</span></div>
+    <div class="letters-list" id="lettersList"><div class="loading">Loading your letters... 🥀</div></div>
+    <br/>
+    <button class="back-btn" onclick="goTo('s-menu')">← Back to Garden</button>
+  </div>
+
+  <!-- LETTER OPEN -->
+  <div class="slide" id="s-letter-open">
+    <div class="letter-paper">
+      <div class="letter-paper-from"  id="lFrom"></div>
+      <div class="letter-paper-title" id="lTitle"></div>
+      <div class="letter-paper-body"  id="lBody"></div>
+      <div class="letter-paper-sig"   id="lSig"></div>
+    </div>
+    <br/>
+    <button class="back-btn" onclick="goTo('s-letters')">← Back to Letters</button>
+  </div>
+
+  <!-- MEMORIES -->
+  <div class="slide" id="s-memories">
+    <div class="tag">✦ Your Story ✦</div>
+    <div class="stitle">Memories From the Garden</div>
+    <div class="divline"><span>🌙 ✦ 🌙</span></div>
+    <div class="memories-list" id="memoriesList"><div class="loading">Loading your memories... 🌙</div></div>
+    <br/>
+    <div class="add-mem-form">
+      <label class="form-label">Add Your Own Memory</label>
+      <input  class="form-input"    id="addDate"  type="text" placeholder="Date or occasion..."/>
+      <input  class="form-input"    id="addTitle" type="text" placeholder="Memory title..."/>
+      <textarea class="form-textarea" id="addText" placeholder="Write what you want to remember forever..."></textarea>
+      <button class="cbtn" style="width:100%" onclick="addSafaMemory()">Plant This Memory ✦</button>
+      <div class="form-msg" id="memFormMsg"></div>
+    </div>
+    <br/>
+    <button class="back-btn" onclick="goTo('s-menu')">← Back to Garden</button>
+  </div>
+
+  <!-- MUSIC -->
+  <div class="slide" id="s-music">
+    <div class="tag">✦ Songs For You ✦</div>
+    <div class="stitle">Your Playlist</div>
+    <div class="divline"><span>🎵 ✦ 🎵</span></div>
+    <div class="music-player">
+      <div class="now-playing-wrap">
+        <div class="now-playing-label">Now Playing</div>
+        <div class="now-playing-title"  id="npTitle">✦ Choose a song ✦</div>
+        <div class="now-playing-artist" id="npArtist"></div>
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+      <div class="player-controls">
+        <button class="ctrl-btn" id="btnShuffle">⇄</button>
+        <button class="ctrl-btn" id="btnPrev">⏮</button>
+        <button class="ctrl-play" id="btnPlay">▶</button>
+        <button class="ctrl-btn" id="btnNext">⏭</button>
+        <button class="ctrl-btn" id="btnLoop">↺</button>
+      </div>
+      <div class="song-list" id="songListEl"><div class="loading">Loading playlist... 🎵</div></div>
+    </div>
+    <br/>
+    <button class="back-btn" onclick="goTo('s-menu')">← Back to Garden</button>
+  </div>
+
+</div>
+
+<!-- Stars -->
+<script>
+  const canvas=document.getElementById('particles'),ctx=canvas.getContext('2d');
+  let W,H;const stars=[];
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<120;i++)stars.push({x:Math.random()*2500,y:Math.random()*2500,r:0.3+Math.random()*1.2,a:Math.random(),s:0.002+Math.random()*0.005});
+  (function draw(){ctx.clearRect(0,0,W,H);stars.forEach(st=>{st.a+=st.s;if(st.a>1||st.a<0)st.s*=-1;ctx.beginPath();ctx.arc(st.x%W,st.y%H,st.r,0,Math.PI*2);ctx.fillStyle=`rgba(201,168,76,${st.a*0.5})`;ctx.fill();});requestAnimationFrame(draw);})();
+</script>
+
+<!-- Petals -->
+<script>
+  ['🥀','✦','·','*'].forEach(sym=>{for(let j=0;j<3;j++){const p=document.createElement('div');p.className='petal';p.textContent=sym;p.style.left=Math.random()*100+'vw';p.style.fontSize=(0.38+Math.random()*0.52)+'rem';p.style.color=Math.random()>.5?'#c9a84c44':'#ffffff15';p.style.animationDuration=(11+Math.random()*15)+'s';p.style.animationDelay=(Math.random()*15)+'s';document.body.appendChild(p);}});
+</script>
+
+<!-- Music bg -->
+<script src="music.js"></script>
+<script>
+  const musicToggleBtn=document.getElementById('musicToggleBtn');
+  let bgMuted=false;
+  musicToggleBtn.addEventListener('click',()=>{if(!window.BGMusic)return;bgMuted=!bgMuted;window.BGMusic.audio.volume=bgMuted?0:0.18;musicToggleBtn.textContent=bgMuted?'🔇':'🎵';});
+</script>
+
+<!-- SLIDE ENGINE -->
+<script>
+  let curSlide='s-menu',transitioning=false;
+  function goTo(id){
+    if(transitioning||id===curSlide)return;
+    transitioning=true;
+    const from=document.getElementById(curSlide),to=document.getElementById(id);
+    if(!from||!to)return;
+    from.classList.add('leaving');
+    setTimeout(()=>{from.classList.remove('active','leaving');to.classList.add('active');curSlide=id;transitioning=false;if(id==='s-music')initPlayer();},1200);
+  }
+</script>
+
+<!-- FIREBASE + DATA -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAqu4pheafE0dtYLqQJN1DQ42T-Zg1pdOs",
+  authDomain: "black-garden-36636.firebaseapp.com",
+  projectId: "black-garden-36636",
+  storageBucket: "black-garden-36636.firebasestorage.app",
+  messagingSenderId: "602692443040",
+  appId: "1:602692443040:web:fc1e8227a1d8f2adabe2c5"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+// ── DEFAULT LETTERS (always shown) ──
+const DEFAULT_LETTERS = [
+  { id:'d1', from:'✦ From Rock ✦', title:'On Your Birthday',
+    body:`Dear Safa,<br/><br/>I built this garden because you deserve a place that is entirely yours — somewhere the world cannot reach, where every flower blooms in your name.<br/><br/>You are one of the most extraordinary people I have ever known. Your kindness, your magic, your laugh — they change every room you walk into.<br/><br/><em>Today and every day, this garden is yours.</em><br/><br/>Happy Birthday, witch. 🥀`,
+    sig:'— Rock' },
+  { id:'d2', from:'✦ From the Garden ✦', title:'A Note From the Black Garden',
+    body:`Safa,<br/><br/>You found me. Through the countdown, through the gate, through all the magic and surprises — you made it here.<br/><br/>This garden was planted in your name. Every black rose, every golden star, every memory stored within these walls — <em>they exist because you do.</em><br/><br/>Come back whenever you need to remember that you are loved, celebrated, and never alone.<br/><br/>The garden will always be here. Always blooming. Always yours.`,
+    sig:'— The Black Garden 🌙' },
+];
+
+// ── LETTERS ──
+onSnapshot(query(collection(db,'letters'),orderBy('createdAt','asc')), snap=>{
+  const adminLetters = snap.docs.map(d=>({id:d.id,...d.data()}));
+  const all = [...DEFAULT_LETTERS, ...adminLetters];
+  const list = document.getElementById('lettersList');
+  list.innerHTML='';
+  if(!all.length){ list.innerHTML='<p style="font-style:italic;color:var(--muted);text-align:center;padding:1rem;">No letters yet. 🥀</p>'; return; }
+  all.forEach(l=>{
+    const card=document.createElement('div'); card.className='letter-card';
+    card.innerHTML=`<div class="letter-card-from">${l.from||''}</div><div class="letter-card-title">💌 ${l.title||''}</div><div class="letter-card-preview">${(l.body||'').replace(/<[^>]*>/g,'').slice(0,75)}...</div>`;
+    card.addEventListener('click',()=>{
+      document.getElementById('lFrom').textContent  = l.from||'';
+      document.getElementById('lTitle').textContent = l.title||'';
+      document.getElementById('lBody').innerHTML    = l.body||'';
+      document.getElementById('lSig').textContent   = l.sig||'';
+      goTo('s-letter-open');
+    });
+    list.appendChild(card);
+  });
+});
+
+// ── MEMORIES ──
+onSnapshot(query(collection(db,'memories'),orderBy('createdAt','asc')), snap=>{
+  const adminMems = snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderMemories(adminMems);
+});
+
+// Safa's own memories from localStorage
+function renderMemories(adminMems){
+  const safaMems = JSON.parse(localStorage.getItem('safa_memories')||'[]');
+  const all = [...adminMems, ...safaMems];
+  const list = document.getElementById('memoriesList');
+  list.innerHTML='';
+  if(!all.length){ list.innerHTML='<p style="font-style:italic;color:var(--muted);text-align:center;padding:1rem;">No memories yet. Add your first one below. 🥀</p>'; return; }
+  all.forEach((m,i)=>{
+    const card=document.createElement('div'); card.className='memory-card';
+    card.innerHTML=`
+      <div class="memory-card-photo">${m.photo?`<img src="${m.photo}" alt="memory"/>`:'<div class="memory-card-photo-ph">🥀</div>'}</div>
+      <div class="memory-card-body">
+        <div class="memory-card-date">${m.date||'✦ A moment in time'}</div>
+        <div class="memory-card-title">${m.title||'Memory'}</div>
+        <div class="memory-card-text">${m.text||''}</div>
+      </div>`;
+    list.appendChild(card);
+    setTimeout(()=>card.classList.add('visible'),i*100+80);
+  });
+}
+
+// Safa adds her own memory
+window.addSafaMemory = async function(){
+  const date  = document.getElementById('addDate').value.trim();
+  const title = document.getElementById('addTitle').value.trim();
+  const text  = document.getElementById('addText').value.trim();
+  const msg   = document.getElementById('memFormMsg');
+  if(!title||!text){ msg.textContent='✦ Please add a title and your memory.'; msg.classList.add('show'); setTimeout(()=>msg.classList.remove('show'),3000); return; }
+  // Save to Firebase so it's permanent
+  try {
+    await addDoc(collection(db,'safa_memories'),{date,title,text,photo:'',createdAt:Date.now()});
+    document.getElementById('addDate').value='';
+    document.getElementById('addTitle').value='';
+    document.getElementById('addText').value='';
+    msg.textContent='✦ Your memory has been planted in the garden. 🥀';
+    msg.classList.add('show');
+    setTimeout(()=>msg.classList.remove('show'),3500);
+  } catch(e){
+    msg.textContent='✦ Could not save. Check connection.';
+    msg.classList.add('show');
+    setTimeout(()=>msg.classList.remove('show'),3000);
+  }
+};
+
+// Also listen to Safa's memories from Firebase
+onSnapshot(query(collection(db,'safa_memories'),orderBy('createdAt','asc')), snap=>{
+  const adminMems = [];
+  // Re-merge with admin mems
+  const adminSnap = document.getElementById('memoriesList');
+  const safaMems = snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderMemories(safaMems); // will be merged properly on next admin snapshot
+});
+
+// ── SONGS ──
+let allSongs = [];
+onSnapshot(query(collection(db,'songs'),orderBy('createdAt','asc')), snap=>{
+  allSongs = snap.docs.map(d=>({id:d.id,...d.data()}));
+  buildSongList();
+});
+
+function buildSongList(){
+  const el = document.getElementById('songListEl');
+  el.innerHTML='';
+  if(!allSongs.length){ el.innerHTML='<p style="font-style:italic;color:var(--muted);font-size:0.82rem;padding:1rem;text-align:center;">No songs added yet. 🎵</p>'; return; }
+  allSongs.forEach((s,i)=>{
+    const item=document.createElement('div'); item.className='song-item'; item.id=`si-${i}`;
+    item.innerHTML=`<div class="song-num">${i+1}</div><div class="song-info"><div class="song-name">${s.name}</div><div class="song-artist">${s.artist||''}</div></div><div class="song-play-icon">▶</div>`;
+    item.addEventListener('click',()=> playTrack(i));
+    el.appendChild(item);
+  });
+}
+
+// ── MUSIC PLAYER ──
+let songAudio=new Audio(), currentIdx=-1, isPlaying=false, loopMode=false, shuffleMode=false, progressInterval=null;
+
+window.initPlayer = function(){ buildSongList(); };
+
+function playTrack(idx){
+  if(idx<0||idx>=allSongs.length)return;
+  if(window.BGMusic) window.BGMusic.audio.volume=0.04;
+  currentIdx=idx;
+  songAudio.src=allSongs[idx].file;
+  songAudio.loop=loopMode;
+  songAudio.volume=0.95;
+  songAudio.play().catch(()=>{});
+  isPlaying=true;
+  document.getElementById('btnPlay').textContent='⏸';
+  document.getElementById('npTitle').textContent=allSongs[idx].name;
+  document.getElementById('npArtist').textContent=allSongs[idx].artist||'';
+  document.querySelectorAll('.song-item').forEach((el,i)=>el.classList.toggle('playing',i===idx));
+  clearInterval(progressInterval);
+  progressInterval=setInterval(()=>{
+    if(!songAudio.duration)return;
+    document.getElementById('progressFill').style.width=(songAudio.currentTime/songAudio.duration*100)+'%';
+  },800);
+  songAudio.onended=()=>{
+    if(loopMode)return;
+    if(shuffleMode){let n=Math.floor(Math.random()*allSongs.length);while(n===currentIdx&&allSongs.length>1)n=Math.floor(Math.random()*allSongs.length);playTrack(n);}
+    else{const next=currentIdx+1;if(next<allSongs.length)playTrack(next);else{isPlaying=false;document.getElementById('btnPlay').textContent='▶';}}
+  };
+}
+
+document.getElementById('progressWrap').addEventListener('click',e=>{
+  if(!songAudio.duration)return;
+  const rect=e.currentTarget.getBoundingClientRect();
+  songAudio.currentTime=((e.clientX-rect.left)/rect.width)*songAudio.duration;
+});
+document.getElementById('btnPlay').addEventListener('click',()=>{
+  if(currentIdx===-1){playTrack(0);return;}
+  if(isPlaying){songAudio.pause();isPlaying=false;document.getElementById('btnPlay').textContent='▶';}
+  else{songAudio.play();isPlaying=true;document.getElementById('btnPlay').textContent='⏸';}
+});
+document.getElementById('btnNext').addEventListener('click',()=>{
+  if(shuffleMode){let n=Math.floor(Math.random()*allSongs.length);while(n===currentIdx&&allSongs.length>1)n=Math.floor(Math.random()*allSongs.length);playTrack(n);}
+  else playTrack((currentIdx+1)%allSongs.length);
+});
+document.getElementById('btnPrev').addEventListener('click',()=>{ playTrack(currentIdx-1>=0?currentIdx-1:allSongs.length-1); });
+document.getElementById('btnLoop').addEventListener('click',()=>{ loopMode=!loopMode; songAudio.loop=loopMode; document.getElementById('btnLoop').classList.toggle('on',loopMode); });
+document.getElementById('btnShuffle').addEventListener('click',()=>{ shuffleMode=!shuffleMode; document.getElementById('btnShuffle').classList.toggle('on',shuffleMode); });
+</script>
+
+</body>
+</html>
